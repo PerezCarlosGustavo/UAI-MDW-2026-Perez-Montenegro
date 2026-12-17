@@ -47,6 +47,9 @@ export default function Navegacion({ usuario }: Props) {
               ) : null}
               <EnlaceNavegacion href="/clientes">Clientes</EnlaceNavegacion>
               {usuario.rol === "ADMIN" ? (
+                <EnlaceNavegacion href="/reportes/fiado">Fiado</EnlaceNavegacion>
+              ) : null}
+              {usuario.rol === "ADMIN" ? (
                 <EnlaceNavegacion href="/usuarios">Usuarios</EnlaceNavegacion>
               ) : null}
             </nav>

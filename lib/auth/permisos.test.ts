@@ -25,6 +25,10 @@ describe("PERMISOS", () => {
     expect(PERMISOS.cuentacorriente.cobrar).toEqual(["ADMIN", "VENDEDOR"]);
   });
 
+  it("solo ADMIN puede ver reportes", () => {
+    expect(PERMISOS.reporte.ver).toEqual(["ADMIN"]);
+  });
+
   it("PENDIENTE no tiene ningún permiso", () => {
     const todos = Object.values(PERMISOS).flatMap((acciones) => Object.values(acciones).flat());
 

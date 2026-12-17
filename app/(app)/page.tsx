@@ -52,7 +52,10 @@ export default async function Inicio() {
       descripcion: "Consultar la deuda de un cliente y registrar un cobro.",
     },
     ...(usuario.rol === "ADMIN"
-      ? [{ href: "/usuarios", titulo: "Usuarios", descripcion: "Aprobar cuentas nuevas y asignar roles." }]
+      ? [
+          { href: "/reportes/fiado", titulo: "Reporte de fiado", descripcion: "Quién debe, cuánto al precio de hoy y desde cuándo." },
+          { href: "/usuarios", titulo: "Usuarios", descripcion: "Aprobar cuentas nuevas y asignar roles." },
+        ]
       : []),
   ];
 

@@ -82,6 +82,13 @@ Criterios de aceptación:
 - [ ] Dado que se finaliza una venta o un cobro, cuando el vendedor elige descargar el comprobante, el sistema descarga el PDF en formato térmico de 58mm para poder imprimirlo.
 - [ ] Caso de error: cuando falla el servicio de almacenamiento externo (Supabase Storage), la venta no se revierte y el comprobante se puede imprimir igual, porque el PDF se genera al pedirlo.
 
+### H7 — Reporte de Fiado
+**Como** *administrador*, **quiero** ver qué clientes deben, cuánto y desde cuándo, **para** decidir a quién reclamarle primero.
+
+Criterios de aceptación:
+- [ ] Dado que hay clientes con productos fiados sin pagar, cuando el administrador abre el reporte, el sistema los lista de mayor a menor deuda, con la deuda al precio de hoy, el saldo a favor y la fecha del producto impago más viejo, y muestra el total.
+- [ ] Cuando un cliente salda todos sus productos, deja de aparecer en el reporte.
+- [ ] Caso de error: cuando un vendedor intenta abrir el reporte, el sistema responde que la página no existe (404).
 
 ## 5. Flujo principal
 
@@ -113,6 +120,7 @@ El recorrido completo, paso a paso, del flujo que da valor al sistema (no un ABM
 | Alta de categoría | `/categorias/nueva` | ADMIN | Previo al flujo | Crea una categoría mediante Server Action | Hecha |
 | Alta y edición de producto | `/productos/nuevo`, `/productos/[id]/editar` | ADMIN | Previo al flujo (H2) | Crea y edita | Hecha |
 | Usuarios | `/usuarios` | ADMIN | Previo al flujo (H1) | Cambia nombre, rol y estado | Hecha |
+| Reporte de fiado | `/reportes/fiado` | ADMIN | Consulta posterior al 4 (H7) | No | Hecha: 20 deudores por página |
 | Comprobante | `/api/ventas/[id]/comprobante`, `/api/cobranza/[id]/comprobante` | ADMIN, VENDEDOR | 8 | No | Hecha: PDF de 58mm descargable desde la venta y al registrar el cobro. El cobro todavía no se puede reimprimir desde la pantalla |
 
 **Navegación de clientes.** El alta y la cuenta corriente se muestran en pantallas propias, sin modales. Agregar abre `/clientes/nuevo`; al guardar correctamente o cancelar se vuelve a `/clientes`. Mostrar deuda abre `/clientes/[id]`. Editar y Eliminar permanecen visibles y deshabilitados hasta su implementación.
@@ -130,6 +138,7 @@ Las restricciones que **no** son obvias y que la IA no puede adivinar. Estas son
 - **Indexación por unidades físicas:** Al fiar una compra, el valor adeudado no se congela en pesos; se guardan las unidades de los productos y la deuda total en pesos se calcula dinámicamente multiplicando las unidades pendientes por el precio actualizado en el catálogo.
 - **Cancelación FIFO sin fraccionar:** El cobro por monto entregado salda los ítems pendientes desde el más antiguo al más reciente. Un producto solo se marca como PAGADO si el pozo disponible cubre el 100% de su valor al precio de hoy. No se saldan fracciones de producto.
 - **Acreditación de saldo a favor:** Cualquier sobrante en pesos resultante de un pago que no alcance para cubrir un producto entero, se registra como movimiento de saldo a favor en la cuenta corriente y se utiliza automáticamente como crédito en la siguiente liquidación.
+- **Reporte de fiado:** Un cliente figura como deudor mientras tenga productos sin saldar, aunque esté dado de baja. Se ordena de mayor a menor deuda al precio de hoy y, si deben lo mismo, va primero el que debe hace más tiempo. El saldo a favor se muestra aparte y no se resta de la deuda, porque recién se usa en el próximo cobro.
 - **Inmutabilidad de ventas al contado o saldadas:** El precio unitario de las ventas al contado o de los productos fiados ya saldados (precioPagado) se congela permanentemente al momento exacto de la transacción de cobro.
 - **Control selectivo de stock (`permiteStock`):** El inventario solo se descuenta para productos que tengan habilitado el indicador `permiteStock = true` (artículos envasados o empaquetados). Los productos fraccionados o pesables (panadería, fiambre) no descuentan stock ni generan alertas de inventario.
 - **Alerta de stock mínimo:** Un producto tiene stock bajo cuando está activo, tiene `permiteStock = true`, tiene un `stockMinimo` cargado y su stock actual es menor o igual a ese mínimo. Sin mínimo cargado no hay alerta.
