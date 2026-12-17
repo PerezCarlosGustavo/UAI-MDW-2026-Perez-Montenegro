@@ -11,16 +11,24 @@ export const rolSchema = z.enum(ROLES, {
   errorMap: () => ({ message: "El rol debe ser ADMIN, VENDEDOR o PENDIENTE" }),
 });
 
-// Lo único que el ABM puede cambiar de un usuario: su rol y si está activo.
-// El nombre y el mail vienen de Google.
+const nombreUsuarioSchema = z
+  .string()
+  .trim()
+  .min(1, "El nombre es obligatorio")
+  .max(150, "El nombre no puede superar los 150 caracteres");
+
+// Lo único que el ABM puede cambiar de un usuario: su nombre, su rol y si está
+// activo. El nombre llega de Google solo en el primer ingreso (lib/auth.ts),
+// así que editarlo no se pisa. El mail no se toca: es con lo que entra.
 export const actualizarUsuarioSchema = z
   .object({
+    nombre: nombreUsuarioSchema.optional(),
     rol: rolSchema.optional(),
     activo: z.boolean().optional(),
   })
   .strict()
-  .refine((datos) => datos.rol !== undefined || datos.activo !== undefined, {
-    message: "Indicá el rol o si el usuario está activo",
+  .refine((datos) => Object.values(datos).some((valor) => valor !== undefined), {
+    message: "Indicá el nombre, el rol o si el usuario está activo",
   });
 
 // Query string de GET /api/usuarios: ?rol=PENDIENTE para ver a quién aprobar.
@@ -31,11 +39,7 @@ export const filtroUsuariosSchema = z.object({
 export type ActualizarUsuarioInput = z.infer<typeof actualizarUsuarioSchema>;
 
 export const crearUsuarioSchema = z.object({
-  nombre: z
-    .string()
-    .trim()
-    .min(1, "El nombre es obligatorio")
-    .max(150, "El nombre no puede superar los 150 caracteres"),
+  nombre: nombreUsuarioSchema,
   usuario: z
     .string()
     .trim()

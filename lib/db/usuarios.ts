@@ -29,7 +29,7 @@ export async function listarUsuarios(
 }
 
 /**
- * Cambia el rol o el estado de un usuario.
+ * Cambia el nombre, el rol o el estado de un usuario.
  *
  * Si el id no existe, Prisma lanza P2025 y responderError lo traduce a 404.
  * Como el rol se lee de la base en cada request (ADR 0007), el cambio se

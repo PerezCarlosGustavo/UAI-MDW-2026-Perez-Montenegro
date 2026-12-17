@@ -400,17 +400,17 @@ Query opcional: `?rol=PENDIENTE` (o `ADMIN`, `VENDEDOR`).
 - 400 → rol inválido en la query
 
 ## PATCH /api/usuarios/:id
-Asigna rol y/o activa/desactiva un usuario. Solo se pueden mandar `rol` y `activo`.
+Cambia el nombre, el rol o el estado de un usuario. Solo se pueden mandar `nombre`, `rol` y `activo`, y alcanza con mandar lo que cambia. El `nombre` es el que se ve en el sistema: no cambia el de la cuenta de Google.
 
 ### Body
 ```json
-{ "rol": "VENDEDOR", "activo": true }
+{ "nombre": "Juana Pérez", "rol": "VENDEDOR", "activo": true }
 ```
 ### Respuesta 200
 El usuario actualizado (mismo formato que en la lista).
 
 ### Errores
-- 400 → body vacío, rol inexistente o campos que no se pueden cambiar (ej. `email`)
+- 400 → body vacío, nombre vacío o de más de 150 caracteres, rol inexistente o campos que no se pueden cambiar (ej. `email`)
 - 403 → quien llama no es ADMIN
 - 404 → el usuario no existe
 - 409 → un ADMIN intenta quitarse el rol o desactivarse a sí mismo

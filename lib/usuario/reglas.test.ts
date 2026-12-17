@@ -19,6 +19,10 @@ describe("validarCambioDeUsuario", () => {
     expect(validarCambioDeUsuario(1, 1, { activo: false }).ok).toBe(false);
   });
 
+  it("deja que un ADMIN se cambie su propio nombre", () => {
+    expect(validarCambioDeUsuario(1, 1, { nombre: "Carlos" }).ok).toBe(true);
+  });
+
   it("borde: reasignarse ADMIN a sí mismo no cambia nada y se permite", () => {
     expect(validarCambioDeUsuario(1, 1, { rol: "ADMIN", activo: true }).ok).toBe(true);
   });
@@ -31,6 +35,14 @@ describe("actualizarUsuarioSchema", () => {
 
   it("rechaza un body vacío", () => {
     expect(actualizarUsuarioSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("acepta cambiar solo el nombre y le saca los espacios de los bordes", () => {
+    expect(actualizarUsuarioSchema.parse({ nombre: "  Manolito  " })).toEqual({ nombre: "Manolito" });
+  });
+
+  it.each(["", "   ", "a".repeat(151)])("rechaza un nombre vacío o demasiado largo", (nombre) => {
+    expect(actualizarUsuarioSchema.safeParse({ nombre }).success).toBe(false);
   });
 
   it("rechaza campos que no se pueden cambiar, como el email", () => {

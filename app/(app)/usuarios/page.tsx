@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import CambiarRolUsuario from "@/components/CambiarRolUsuario";
+import EditarUsuario from "@/components/EditarUsuario";
 import { requerirUsuario } from "@/lib/auth";
 import { listarUsuarios } from "@/lib/db/usuarios";
 
@@ -42,8 +42,10 @@ export default async function UsuariosPage() {
                 <CardDescription className="break-all">{u.email}</CardDescription>
               </CardHeader>
               <CardContent>
-                <CambiarRolUsuario
+                <EditarUsuario
                   id={Number(u.id)}
+                  nombre={u.nombre}
+                  email={u.email}
                   rol={u.rol}
                   activo={u.activo}
                   esUnoMismo={Number(u.id) === usuario.id}
