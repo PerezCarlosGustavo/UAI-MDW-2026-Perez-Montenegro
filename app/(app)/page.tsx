@@ -1,6 +1,8 @@
 import Enlace from "@/components/Enlace";
+import AvisoStockBajo from "@/components/AvisoStockBajo";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requerirUsuario } from "@/lib/auth";
+import { contarProductosConStockBajo } from "@/lib/db/productos";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,8 @@ export default async function Inicio() {
       </main>
     );
   }
+
+  const paraReponer = await contarProductosConStockBajo();
 
   const accesos = [
     {
@@ -57,6 +61,8 @@ export default async function Inicio() {
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Inicio</p>
       <h1 className="mt-1 text-3xl font-semibold">Hola, {usuario.nombre || usuario.email}</h1>
       <p className="mt-2 text-muted-foreground">¿Qué querés hacer?</p>
+
+      <AvisoStockBajo cantidad={paraReponer} />
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {accesos.map((acceso) => (

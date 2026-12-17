@@ -51,7 +51,8 @@ Criterios de aceptación:
 
 Criterios de aceptación:
 - [ ] Dado que el administrador completa los datos de un producto, cuando activa o desactiva la casilla "Gestiona Stock", el sistema habilita o deshabilita los campos de `stockActual` y `stockMinimo`.
-- [ ] Caso de error / Alerta: cuando el stock de un producto que gestiona stock (`permiteStock = true`) cae por debajo de su `stockMinimo`, el sistema lo resalta en el catálogo con un indicador visual de alerta.
+- [ ] Caso de error / Alerta: cuando el stock de un producto que gestiona stock (`permiteStock = true`) llega a su `stockMinimo` o queda por debajo, el sistema lo resalta en el catálogo con un indicador visual de alerta.
+- [ ] Dado que hay productos activos con stock bajo, cuando un administrador o un vendedor entra al Inicio, el sistema muestra cuántos hay para reponer y un enlace al catálogo filtrado solo por esos productos. Si no hay ninguno, no muestra el aviso.
 
 #### H3 — Venta al Contado en POS (Atajos + Lector + Stock Negativo)
 **Como** *vendedor*, **quiero** escanear o buscar productos ágilmente y cobrar al contado en el POS, **para** atender rápido en el mostrador independientemente de si el producto descuenta stock o no.
@@ -100,14 +101,14 @@ El recorrido completo, paso a paso, del flujo que da valor al sistema (no un ABM
 | Pantalla | Dirección | Roles | Paso del flujo | Escribe | Estado |
 |---|---|---|---|---|---|
 | Ingreso | `/ingresar` | Público | 1 | No | Hecha |
-| Inicio | `/` | Todos | 1 | No | Hecha |
+| Inicio | `/` | Todos | 1 | No | Hecha: avisa cuántos productos hay para reponer (no a un PENDIENTE) |
 | Listado de ventas | `/ventas` | ADMIN, VENDEDOR (solo las suyas) | Consulta posterior al 4 | No | Listado de 10 ventas por página |
 | Punto de venta | `/ventas/nueva` | ADMIN, VENDEDOR | 2 a 4 | Registra la venta | Muestra las 3 ventas recientes; falta el atajo de teclado del paso 3 |
 | Detalle de venta | `/ventas/[id]` | ADMIN, VENDEDOR (solo las suyas) | Después del 4 | No | Hecha |
 | Clientes | `/clientes` | ADMIN, VENDEDOR | 5 | No | Hecha: listado en servidor y buscador interactivo. Agregar navega al alta; Mostrar deuda navega al detalle |
 | Alta de cliente | `/clientes/nuevo` | ADMIN, VENDEDOR | Previo al 4 (H4) | Crea un cliente mediante Server Action | Hecha: formulario en pantalla propia |
 | Cuenta corriente del cliente | `/clientes/[id]` | ADMIN, VENDEDOR | 5 a 7 | Registra el cobro por Server Action y refresca la página | Hecha: lectura en servidor y `notFound()` si no existe |
-| Productos | `/productos` | ADMIN, VENDEDOR (solo lectura) | Previo al flujo (H2) | No | Hecha |
+| Productos | `/productos` | ADMIN, VENDEDOR (solo lectura) | Previo al flujo (H2) | No | Hecha: `?stock=bajo` muestra solo lo que hay que reponer |
 | Categorías | `/categorias` | ADMIN | Previo al flujo | No | Listado paginado |
 | Alta de categoría | `/categorias/nueva` | ADMIN | Previo al flujo | Crea una categoría mediante Server Action | Hecha |
 | Alta y edición de producto | `/productos/nuevo`, `/productos/[id]/editar` | ADMIN | Previo al flujo (H2) | Crea y edita | Hecha |
@@ -131,6 +132,7 @@ Las restricciones que **no** son obvias y que la IA no puede adivinar. Estas son
 - **Acreditación de saldo a favor:** Cualquier sobrante en pesos resultante de un pago que no alcance para cubrir un producto entero, se registra como movimiento de saldo a favor en la cuenta corriente y se utiliza automáticamente como crédito en la siguiente liquidación.
 - **Inmutabilidad de ventas al contado o saldadas:** El precio unitario de las ventas al contado o de los productos fiados ya saldados (precioPagado) se congela permanentemente al momento exacto de la transacción de cobro.
 - **Control selectivo de stock (`permiteStock`):** El inventario solo se descuenta para productos que tengan habilitado el indicador `permiteStock = true` (artículos envasados o empaquetados). Los productos fraccionados o pesables (panadería, fiambre) no descuentan stock ni generan alertas de inventario.
+- **Alerta de stock mínimo:** Un producto tiene stock bajo cuando está activo, tiene `permiteStock = true`, tiene un `stockMinimo` cargado y su stock actual es menor o igual a ese mínimo. Sin mínimo cargado no hay alerta.
 - **Permisividad de stock (Stock Negativo):** La falta de stock registrado en productos con `permiteStock = true` no bloquea la caja. La venta se procesa normalmente dejando el stock en saldo negativo para no paralizar la atención al cliente, requiriendo un ajuste posterior por el administrador.
 
 

@@ -44,10 +44,31 @@ export async function hayProductosParaVender() {
   return producto !== null;
 }
 
+// La regla de lib/reglas/esStockBajo.ts, para que filtre y cuente la base: un
+// mínimo en NULL no cumple la comparación, así que queda afuera solo.
+function stockBajo(): Prisma.productoWhereInput {
+  return {
+    activo: true,
+    permitestock: true,
+    stockactual: { lte: prisma.producto.fields.stockminimo },
+  };
+}
+
+/** Cuántos productos en venta hay que reponer. */
+export async function contarProductosConStockBajo() {
+  return prisma.producto.count({ where: stockBajo() });
+}
+
 /** Una página del catálogo. Las bajas solo las ve quien las puede revertir. */
-export async function listarCatalogo(opciones: { q?: string; pagina: number; incluirBajas: boolean }) {
+export async function listarCatalogo(opciones: {
+  q?: string;
+  pagina: number;
+  incluirBajas: boolean;
+  soloStockBajo?: boolean;
+}) {
   const where: Prisma.productoWhereInput = {
     ...(opciones.incluirBajas ? {} : { activo: true }),
+    ...(opciones.soloStockBajo ? stockBajo() : {}),
     ...(opciones.q ? coincidenCon(opciones.q) : {}),
   };
 
