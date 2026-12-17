@@ -7,29 +7,34 @@ import {
   type PendienteValorizado,
 } from "@/lib/reglas/calcularFIFO";
 import { armarComprobanteCobro } from "@/lib/reglas/armarComprobanteCobro";
+import { armarReporteFiado } from "@/lib/reglas/armarReporteFiado";
+import { calcularDeuda } from "@/lib/reglas/calcularDeuda";
 import { calcularSaldoAFavor } from "@/lib/reglas/calcularSaldoAFavor";
 import { TIPO_MOVIMIENTO_CC } from "@/lib/reglas/tiposMovimientoCuentaCorriente";
 
 const MOVIMIENTOS_POR_PAGINA = 500;
 const PENDIENTES_POR_PAGINA = 50;
+const DEUDORES_POR_PAGINA = 20;
 
+/** Los movimientos de una cuenta o, para el reporte, los de todas. */
 async function listarMovimientos(
   tx: Prisma.TransactionClient,
-  cuentacorrienteid: bigint
-): Promise<MovimientoCuentaCorriente[]> {
-  const movimientos: MovimientoCuentaCorriente[] = [];
+  cuentacorrienteid: bigint | "todas"
+) {
+  const movimientos: (MovimientoCuentaCorriente & { cuentacorrienteid: number })[] = [];
   let ultimoId: bigint | undefined;
 
   while (true) {
     const pagina = await tx.cuentacorrientemovimiento.findMany({
       where: {
-        cuentacorrienteid,
+        ...(cuentacorrienteid === "todas" ? {} : { cuentacorrienteid }),
         ...(ultimoId === undefined ? {} : { id: { gt: ultimoId } }),
       },
       orderBy: { id: "asc" },
       take: MOVIMIENTOS_POR_PAGINA,
       select: {
         id: true,
+        cuentacorrienteid: true,
         ventaid: true,
         productoid: true,
         tipo: true,
@@ -41,6 +46,7 @@ async function listarMovimientos(
 
     movimientos.push(...pagina.map((movimiento) => ({
       id: Number(movimiento.id),
+      cuentacorrienteid: Number(movimiento.cuentacorrienteid),
       ventaid: movimiento.ventaid === null ? null : Number(movimiento.ventaid),
       productoid: movimiento.productoid === null ? null : Number(movimiento.productoid),
       tipo: movimiento.tipo,
@@ -132,10 +138,7 @@ export async function obtenerEstadoCuentaCorriente(clienteid: number, pagina: nu
     const pendientes = reconstruirPendientes(movimientos);
     const productos = await listarProductos(tx, pendientes.map((pendiente) => pendiente.productoid));
     const valorizados = valorizarPendientes(pendientes, productos);
-    const totalDeuda = redondearImporte(valorizados.reduce(
-      (total, pendiente) => total + pendiente.cantidad * pendiente.preciounitario,
-      0
-    ));
+    const totalDeuda = calcularDeuda(valorizados);
     const inicio = (pagina - 1) * PENDIENTES_POR_PAGINA;
 
     return {
@@ -156,6 +159,75 @@ export async function obtenerEstadoCuentaCorriente(clienteid: number, pagina: nu
       pagina,
       porPagina: PENDIENTES_POR_PAGINA,
       totalPaginas: Math.ceil(valorizados.length / PENDIENTES_POR_PAGINA),
+    };
+  }, {
+    maxWait: 10_000,
+    timeout: 30_000,
+    isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+  });
+}
+
+async function listarTitulares(tx: Prisma.TransactionClient, ids: number[]) {
+  const titulares = new Map<number, { clienteid: number; nombre: string; activo: boolean }>();
+
+  for (let inicio = 0; inicio < ids.length; inicio += MOVIMIENTOS_POR_PAGINA) {
+    const pagina = await tx.cuentacorriente.findMany({
+      where: { id: { in: ids.slice(inicio, inicio + MOVIMIENTOS_POR_PAGINA).map(BigInt) } },
+      take: MOVIMIENTOS_POR_PAGINA,
+      select: { id: true, cliente: { select: { id: true, nombre: true, activo: true } } },
+    });
+    for (const { id, cliente } of pagina) {
+      titulares.set(Number(id), { clienteid: Number(cliente.id), nombre: cliente.nombre, activo: cliente.activo });
+    }
+  }
+
+  return titulares;
+}
+
+/**
+ * Los clientes que deben, de mayor a menor deuda (spec H7).
+ *
+ * El orden depende del precio de hoy, así que hay que calcular todas las deudas
+ * antes de cortar la página. Se leen todas las cuentas de una pasada, y no una
+ * consulta por cliente.
+ */
+export async function obtenerReporteFiado(pagina: number) {
+  return prisma.$transaction(async (tx) => {
+    const movimientosPorCuenta = new Map<number, MovimientoCuentaCorriente[]>();
+    for (const movimiento of await listarMovimientos(tx, "todas")) {
+      const deLaCuenta = movimientosPorCuenta.get(movimiento.cuentacorrienteid);
+      if (deLaCuenta) deLaCuenta.push(movimiento);
+      else movimientosPorCuenta.set(movimiento.cuentacorrienteid, [movimiento]);
+    }
+
+    const cuentas = [...movimientosPorCuenta]
+      .map(([id, movimientos]) => ({
+        id,
+        pendientes: reconstruirPendientes(movimientos),
+        saldoAFavor: calcularSaldoAFavor(movimientos).saldo,
+      }))
+      .filter((cuenta) => cuenta.pendientes.length > 0);
+
+    const productos = await listarProductos(
+      tx,
+      cuentas.flatMap((cuenta) => cuenta.pendientes.map((pendiente) => pendiente.productoid))
+    );
+    const titulares = await listarTitulares(tx, cuentas.map((cuenta) => cuenta.id));
+
+    const { deudores, totalDeuda } = armarReporteFiado(cuentas.map(({ id, pendientes, saldoAFavor }) => {
+      const titular = titulares.get(id);
+      if (!titular) throw new Error(`No se encontró el cliente de la cuenta corriente ${id}`);
+
+      return { ...titular, saldoAFavor, pendientes: valorizarPendientes(pendientes, productos) };
+    }));
+    const inicio = (pagina - 1) * DEUDORES_POR_PAGINA;
+
+    return {
+      deudores: deudores.slice(inicio, inicio + DEUDORES_POR_PAGINA),
+      totalDeudores: deudores.length,
+      totalDeuda,
+      pagina,
+      totalPaginas: Math.ceil(deudores.length / DEUDORES_POR_PAGINA),
     };
   }, {
     maxWait: 10_000,
@@ -234,10 +306,7 @@ export async function registrarCobranza(clienteid: number, monto: number) {
       await tx.cuentacorrientemovimiento.createMany({ data: nuevosMovimientos });
     }
 
-    const deudaAntes = redondearImporte(valorizados.reduce(
-      (total, pendiente) => total + pendiente.cantidad * pendiente.preciounitario,
-      0
-    ));
+    const deudaAntes = calcularDeuda(valorizados);
 
     return {
       cobranzaid: Number(pago.id),

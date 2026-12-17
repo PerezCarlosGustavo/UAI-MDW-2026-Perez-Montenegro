@@ -10,6 +10,7 @@ export const PERMISOS: {
   cliente: Record<"crear" | "editar" | "ver" | "borrar", Rol[]>;
   venta: Record<"crear" | "ver", Rol[]>;
   cuentacorriente: Record<"ver" | "cobrar", Rol[]>;
+  reporte: Record<"ver", Rol[]>;
   usuario: Record<"editar" | "ver", Rol[]>;
 } = {
   categoria: {
@@ -40,5 +41,9 @@ export const PERMISOS: {
   cuentacorriente: {
     ver: ["ADMIN", "VENDEDOR"],
     cobrar: ["ADMIN", "VENDEDOR"],
+  },
+  // El vendedor ve la deuda del cliente que atiende, no la de todo el comercio.
+  reporte: {
+    ver: ["ADMIN"],
   },
 };

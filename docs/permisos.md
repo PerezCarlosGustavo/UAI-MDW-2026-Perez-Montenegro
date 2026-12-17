@@ -11,6 +11,7 @@ Este documento describe la matriz de permisos, los roles del sistema, y las regl
 - CRUD completo de ventas
 - Puede ver todas las ventas
 - Puede operar cuenta corriente
+- Puede ver el reporte de fiado
 
 ### VENDEDOR
 - Puede crear clientes
@@ -21,6 +22,7 @@ Este documento describe la matriz de permisos, los roles del sistema, y las regl
 - No puede editar productos
 - No puede editar clientes
 - No puede eliminar recursos
+- No puede ver el reporte de fiado: `/reportes/fiado` le responde 404
 
 ### PENDIENTE
 - Es el rol con el que entra cualquiera que se loguea por primera vez (la URL es pública).
@@ -54,6 +56,9 @@ Este documento describe la matriz de permisos, los roles del sistema, y las regl
   cuentacorriente: {
     ver: ["ADMIN", "VENDEDOR"],
     cobrar: ["ADMIN", "VENDEDOR"]
+  },
+  reporte: {
+    ver: ["ADMIN"]
   },
   usuario: {
     ver: ["ADMIN"],
