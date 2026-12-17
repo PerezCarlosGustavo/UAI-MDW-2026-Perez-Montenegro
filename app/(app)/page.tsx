@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requerirUsuario } from "@/lib/auth";
 
@@ -61,7 +61,7 @@ export default async function Inicio() {
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {accesos.map((acceso) => (
           <li key={acceso.href}>
-            <Link
+            <Enlace
               href={acceso.href}
               className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
@@ -71,7 +71,7 @@ export default async function Inicio() {
                   <CardDescription>{acceso.descripcion}</CardDescription>
                 </CardHeader>
               </Card>
-            </Link>
+            </Enlace>
           </li>
         ))}
       </ul>

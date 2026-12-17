@@ -1,7 +1,7 @@
 "use client";
 
 
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { useState } from "react";
 import SinDatos from "@/components/SinDatos";
 import { Button } from "@/components/ui/button";
@@ -35,9 +35,9 @@ export default function BuscadorClientes({ clientes }: Props) {
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
                 </Button>
                 <Button asChild size="icon" variant="secondary" title="Mostrar deuda">
-                  <Link href={"/clientes/" + cliente.id} aria-label={"Mostrar deuda de " + cliente.nombre}>
+                  <Enlace href={"/clientes/" + cliente.id} aria-label={"Mostrar deuda de " + cliente.nombre}>
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
-                  </Link>
+                  </Enlace>
                 </Button>
               </div>
             </li>

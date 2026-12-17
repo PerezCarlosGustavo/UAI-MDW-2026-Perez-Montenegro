@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import CodigoDeBarras from "@/components/CodigoDeBarras";
 import SinDatos from "@/components/SinDatos";
 import { requerirUsuario } from "@/lib/auth";
 
@@ -105,6 +106,10 @@ export default async function Sistema() {
             <AlertDescription>El cliente está inactivo.</AlertDescription>
           </Alert>
         </div>
+      </Seccion>
+
+      <Seccion titulo="Cargando una pantalla">
+        <CodigoDeBarras />
       </Seccion>
 
       <Seccion titulo="Cargando (esqueleto)">

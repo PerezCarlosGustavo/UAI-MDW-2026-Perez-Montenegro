@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -9,9 +9,9 @@ type Props = {
 export default function BotonAgregar({ href, titulo }: Props) {
   return (
     <Button asChild>
-      <Link href={href} aria-label={titulo}>
+      <Enlace href={href} aria-label={titulo}>
         <span aria-hidden="true">+</span> Agregar
-      </Link>
+      </Enlace>
     </Button>
   );
 }

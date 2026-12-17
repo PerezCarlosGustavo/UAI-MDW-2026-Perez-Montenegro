@@ -4,7 +4,7 @@
 // servidor y de si está guardando. Los valores los sigue guardando el
 // navegador; lo único con useState es la casilla, porque habilita otro campo.
 
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { useActionState, useState } from "react";
 import Campo from "@/components/Campo";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -133,7 +133,7 @@ export default function FormularioProducto({ accion, categorias, etiquetaGuardar
           {pendiente ? "Guardando…" : etiquetaGuardar}
         </Button>
         <Button asChild variant="outline">
-          <Link href="/productos">Cancelar</Link>
+          <Enlace href="/productos">Cancelar</Enlace>
         </Button>
       </div>
     </form>

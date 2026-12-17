@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import DescargarComprobante from "@/components/DescargarComprobante";
@@ -30,9 +30,9 @@ export default async function DetalleVenta({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <Link href="/ventas" className="text-sm text-muted-foreground hover:text-primary">
+      <Enlace href="/ventas" className="text-sm text-muted-foreground hover:text-primary">
         ← Ventas
-      </Link>
+      </Enlace>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>

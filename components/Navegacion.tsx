@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import type { Rol } from "@prisma/client";
 import BotonCerrarSesion from "@/components/BotonCerrarSesion";
 import EnlaceNavegacion from "@/components/EnlaceNavegacion";
@@ -31,12 +31,12 @@ export default function Navegacion({ usuario }: Props) {
     <header className="border-b border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">
-          <Link
+          <Enlace
             href="/"
             className="mr-2 rounded-md text-lg font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
           >
             Almacén POS
-          </Link>
+          </Enlace>
 
           {puedeOperar ? (
             <nav aria-label="Principal" className="flex flex-wrap gap-1">

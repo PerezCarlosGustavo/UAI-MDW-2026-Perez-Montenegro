@@ -4,7 +4,7 @@
 // estás y marcarla (aria-current). Es lo único de la barra que corre en el
 // navegador.
 
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { usePathname } from "next/navigation";
 
 type Props = {
@@ -17,7 +17,7 @@ export default function EnlaceNavegacion({ href, children }: Props) {
   const activo = href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(`${href}/`);
 
   return (
-    <Link
+    <Enlace
       href={href}
       aria-current={activo ? "page" : undefined}
       className={`rounded-md px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
@@ -27,6 +27,6 @@ export default function EnlaceNavegacion({ href, children }: Props) {
       }`}
     >
       {children}
-    </Link>
+    </Enlace>
   );
 }
