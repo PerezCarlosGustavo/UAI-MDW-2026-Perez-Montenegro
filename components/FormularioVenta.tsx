@@ -4,7 +4,7 @@
 // guardando, el resultado) y eventos. Las búsquedas se hacen bajo demanda;
 // la venta se registra mediante una Server Action.
 
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import BuscadorProductos from "@/components/BuscadorProductos";
@@ -128,12 +128,12 @@ export default function FormularioVenta() {
         <Alert>
           <AlertTitle>Venta registrada</AlertTitle>
           <AlertDescription>
-            <Link
+            <Enlace
               href={`/ventas/${resultado.ventaId}`}
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
               Ver la venta #{resultado.ventaId}
-            </Link>
+            </Enlace>
             {" · "}
             <DescargarComprobante url={`/api/ventas/${resultado.ventaId}/comprobante`} nombre={`ticket-venta-${resultado.ventaId}.pdf`} />
             {/* Stock negativo: la venta se hizo igual (ADR 0004), pero se
@@ -164,9 +164,9 @@ export default function FormularioVenta() {
       {faltaCliente ? (
         <p className="text-sm text-muted-foreground">
           ¿No está en la lista?{" "}
-          <Link href="/clientes/nuevo" className="font-medium text-primary underline-offset-4 hover:underline">
+          <Enlace href="/clientes/nuevo" className="font-medium text-primary underline-offset-4 hover:underline">
             Crear un cliente
-          </Link>
+          </Enlace>
         </p>
       ) : null}
 

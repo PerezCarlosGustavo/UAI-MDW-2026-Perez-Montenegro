@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import BotonAgregar from "@/components/BotonAgregar";
 import SinDatos from "@/components/SinDatos";
 import { Button } from "@/components/ui/button";
@@ -49,8 +49,8 @@ export default async function CategoriasPage({ searchParams }: Props) {
       {totalPaginas > 1 || pagina > 1 ? (
         <nav aria-label="Páginas" className="mt-4 flex items-center justify-end gap-3">
           <span className="text-sm text-muted-foreground">Página {pagina} de {totalPaginas || 1}</span>
-          {pagina > 1 ? <Button asChild variant="outline" size="sm"><Link href={`/categorias?pagina=${pagina - 1}`}>Anterior</Link></Button> : null}
-          {pagina < totalPaginas ? <Button asChild variant="outline" size="sm"><Link href={`/categorias?pagina=${pagina + 1}`}>Siguiente</Link></Button> : null}
+          {pagina > 1 ? <Button asChild variant="outline" size="sm"><Enlace href={`/categorias?pagina=${pagina - 1}`}>Anterior</Enlace></Button> : null}
+          {pagina < totalPaginas ? <Button asChild variant="outline" size="sm"><Enlace href={`/categorias?pagina=${pagina + 1}`}>Siguiente</Enlace></Button> : null}
         </nav>
       ) : null}
     </main>

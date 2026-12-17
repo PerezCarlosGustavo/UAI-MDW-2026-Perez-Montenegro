@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { crearCategoriaAction } from "@/app/(app)/categorias/acciones";
 import Campo from "@/components/Campo";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export default function FormularioCategoria() {
       {estado.mensaje ? <p role="alert" className="text-sm text-destructive">{estado.mensaje}</p> : null}
       <div className="flex gap-2">
         <Button type="submit" disabled={guardando}>{guardando ? "Guardando..." : "Guardar"}</Button>
-        <Button asChild variant="outline"><Link href="/categorias">Cancelar</Link></Button>
+        <Button asChild variant="outline"><Enlace href="/categorias">Cancelar</Enlace></Button>
       </div>
     </form>
   );

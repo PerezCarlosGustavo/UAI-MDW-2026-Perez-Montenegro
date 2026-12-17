@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { Button } from "@/components/ui/button";
 
 // El texto no habla de "permiso" a propósito: "no tenés permiso para ver esta
@@ -16,7 +16,7 @@ export default function NoEncontrado() {
         La dirección no corresponde a nada que puedas ver. Puede que el enlace esté mal o que ya no exista.
       </p>
       <Button asChild className="mt-6">
-        <Link href="/">Volver al inicio</Link>
+        <Enlace href="/">Volver al inicio</Enlace>
       </Button>
     </main>
   );

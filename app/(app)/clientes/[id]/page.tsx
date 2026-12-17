@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { notFound } from "next/navigation";
 import FormularioCobro from "@/components/FormularioCobro";
 import SinDatos from "@/components/SinDatos";
@@ -29,7 +29,7 @@ export default async function ClientePage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
-      <Button asChild variant="outline"><Link href="/clientes">Volver a clientes</Link></Button>
+      <Button asChild variant="outline"><Enlace href="/clientes">Volver a clientes</Enlace></Button>
       <header>
         <p className="text-sm text-muted-foreground">Cuenta corriente</p>
         <h1 className="text-3xl font-semibold">{cliente.nombre}</h1>
@@ -62,9 +62,9 @@ export default async function ClientePage({ params, searchParams }: Props) {
       )}
       {estado.totalPaginas > 1 ? (
         <nav aria-label="Paginación de deuda" className="flex items-center justify-end gap-3">
-          {estado.pagina > 1 ? <Button asChild variant="outline"><Link href={"?pagina=" + (estado.pagina - 1)}>Anterior</Link></Button> : null}
+          {estado.pagina > 1 ? <Button asChild variant="outline"><Enlace href={"?pagina=" + (estado.pagina - 1)}>Anterior</Enlace></Button> : null}
           <span>Página {estado.pagina} de {estado.totalPaginas}</span>
-          {estado.pagina < estado.totalPaginas ? <Button asChild variant="outline"><Link href={"?pagina=" + (estado.pagina + 1)}>Siguiente</Link></Button> : null}
+          {estado.pagina < estado.totalPaginas ? <Button asChild variant="outline"><Enlace href={"?pagina=" + (estado.pagina + 1)}>Siguiente</Enlace></Button> : null}
         </nav>
       ) : null}
       <FormularioCobro clienteid={clienteid} />

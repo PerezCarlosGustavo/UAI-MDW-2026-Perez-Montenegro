@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import VentasRecientes from "@/components/VentasRecientes";
@@ -27,7 +27,7 @@ export default async function NuevaVentaPage() {
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Punto de venta</p>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <h1 className="mt-1 text-3xl font-semibold">Nueva venta</h1>
-        <Button asChild variant="outline"><Link href="/ventas">Ver todas las ventas</Link></Button>
+        <Button asChild variant="outline"><Enlace href="/ventas">Ver todas las ventas</Enlace></Button>
       </div>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(17rem,0.8fr)]">
@@ -38,7 +38,7 @@ export default async function NuevaVentaPage() {
             accion={
               PERMISOS.producto.crear.includes(usuario.rol) ? (
                 <Button asChild>
-                  <Link href="/productos/nuevo">Cargar un producto</Link>
+                  <Enlace href="/productos/nuevo">Cargar un producto</Enlace>
                 </Button>
               ) : undefined
             }

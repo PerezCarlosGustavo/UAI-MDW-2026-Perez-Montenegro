@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import { notFound } from "next/navigation";
 import CambiarEstadoProducto from "@/components/CambiarEstadoProducto";
 import SinDatos from "@/components/SinDatos";
@@ -48,7 +48,7 @@ export default async function ProductosPage({ searchParams }: Props) {
         </div>
         {administra ? (
           <Button asChild>
-            <Link href="/productos/nuevo">Nuevo producto</Link>
+            <Enlace href="/productos/nuevo">Nuevo producto</Enlace>
           </Button>
         ) : null}
       </div>
@@ -71,7 +71,7 @@ export default async function ProductosPage({ searchParams }: Props) {
           accion={
             !q && administra ? (
               <Button asChild>
-                <Link href="/productos/nuevo">Cargar el primero</Link>
+                <Enlace href="/productos/nuevo">Cargar el primero</Enlace>
               </Button>
             ) : undefined
           }
@@ -118,9 +118,9 @@ export default async function ProductosPage({ searchParams }: Props) {
                       <td className="py-3 pl-3">
                         <div className="flex justify-end gap-2">
                           <Button asChild variant="outline" size="sm">
-                            <Link href={`/productos/${producto.id}/editar`} aria-label={`Editar ${producto.nombre}`}>
+                            <Enlace href={`/productos/${producto.id}/editar`} aria-label={`Editar ${producto.nombre}`}>
                               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m16 3 5 5M4 20l4-1L21 6a2 2 0 0 0-5-5L3 14l-1 7Z" /></svg> Editar
-                            </Link>
+                            </Enlace>
                           </Button>
                           <CambiarEstadoProducto
                             accion={cambiarEstadoProductoAction.bind(null, Number(producto.id), !producto.activo)}
@@ -143,12 +143,12 @@ export default async function ProductosPage({ searchParams }: Props) {
           <span className="text-sm text-muted-foreground">Página {pagina} de {totalPaginas}</span>
           {pagina > 1 ? (
             <Button asChild variant="outline" size="sm">
-              <Link href={enlacePagina(pagina - 1)}>Anterior</Link>
+              <Enlace href={enlacePagina(pagina - 1)}>Anterior</Enlace>
             </Button>
           ) : null}
           {pagina < totalPaginas ? (
             <Button asChild variant="outline" size="sm">
-              <Link href={enlacePagina(pagina + 1)}>Siguiente</Link>
+              <Enlace href={enlacePagina(pagina + 1)}>Siguiente</Enlace>
             </Button>
           ) : null}
         </nav>

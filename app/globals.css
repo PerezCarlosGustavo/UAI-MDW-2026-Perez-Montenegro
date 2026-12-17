@@ -85,6 +85,27 @@
   --color-ring: var(--ring);
 }
 
+/* Las animaciones de la pantalla de carga: animate-lector y animate-aparecer. */
+@theme {
+  --animate-lector: lector 1.4s ease-in-out infinite alternate;
+  --animate-aparecer: aparecer 150ms ease-out 200ms backwards;
+
+  @keyframes lector {
+    from {
+      top: 0%;
+    }
+    to {
+      top: 100%;
+    }
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

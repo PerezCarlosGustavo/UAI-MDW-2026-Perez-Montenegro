@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Enlace from "@/components/Enlace";
 import Campo from "@/components/Campo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,7 +81,7 @@ export default function FormularioCliente() {
             <div className="flex gap-2">
               <Button type="submit" disabled={guardando}>{guardando ? "Guardando…" : "Guardar"}</Button>
               <Button asChild variant="outline" disabled={guardando}>
-                {guardando ? <span>Cancelar</span> : <Link href="/clientes">Cancelar</Link>}
+                {guardando ? <span>Cancelar</span> : <Enlace href="/clientes">Cancelar</Enlace>}
               </Button>
             </div>
           </form>

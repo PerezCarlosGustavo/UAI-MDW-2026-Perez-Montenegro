@@ -76,6 +76,7 @@ Después de tocar `prisma/schema.prisma`, siempre generar una migración. Nunca 
 - Los componentes son Server Components por defecto. `"use client"` solo si hay estado, efectos o eventos del navegador.
 - Un componente por archivo, en PascalCase. Los archivos de utilidades, en camelCase.
 - Los estados de carga y de error se resuelven siempre; no dejar la pantalla en blanco.
+- Los enlaces dentro de `app/(app)` usan `components/Enlace.tsx`, que avisa que la pantalla está cargando. No se agrega `loading.tsx` ahí: hace que algunos clics no naveguen (`e2e/navegacion.spec.ts`).
 
 ### Pruebas
 - Las pruebas cambian cuando cambia la spec o el contrato, no cuando cambia el código. Nunca se arregla una prueba roja cambiando el valor esperado.
