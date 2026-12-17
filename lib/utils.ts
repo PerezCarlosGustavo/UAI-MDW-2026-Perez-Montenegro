@@ -4,14 +4,29 @@ const formatoPesos = new Intl.NumberFormat("es-AR", {
   minimumFractionDigits: 2,
 });
 
+// Fija y no la del servidor: Vercel corre en UTC y mostraba todo 3 horas
+// adelantado. La base sigue guardando en UTC; esto es solo cómo se muestra.
+const ZONA_HORARIA = "America/Argentina/Buenos_Aires";
+
+const formatoFecha = new Intl.DateTimeFormat("es-AR", {
+  dateStyle: "medium",
+  timeZone: ZONA_HORARIA,
+});
+
 const formatoFechaHora = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: ZONA_HORARIA,
 });
 
 /** 2500 → "$ 2.500,00". Un solo formato de plata para todas las pantallas. */
 export function formatearPesos(importe: number) {
   return formatoPesos.format(importe);
+}
+
+/** Solo la fecha, ej. "26 oct 2026". */
+export function formatearFecha(fecha: Date | string) {
+  return formatoFecha.format(new Date(fecha));
 }
 
 /** Fecha y hora en formato argentino, ej. "26 oct 2026, 18:30". */
