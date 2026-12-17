@@ -93,6 +93,7 @@ export const buscarProductosQuerySchema = z.object({
 export const listarProductosQuerySchema = z.object({
   q: buscarProductosQuerySchema.shape.q.catch(undefined),
   pagina: z.coerce.number().int().positive().catch(1),
+  stock: z.enum(["bajo"]).optional().catch(undefined),
 });
 
 // Lo que el buscador del punto de venta usa de la respuesta de la API. Prisma

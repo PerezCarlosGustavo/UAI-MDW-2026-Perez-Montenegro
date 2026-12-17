@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input";
 import { requerirUsuario } from "@/lib/auth";
 import { PERMISOS } from "@/lib/auth/permisos";
 import { listarCatalogo } from "@/lib/db/productos";
+import { esStockBajo } from "@/lib/reglas/esStockBajo";
 import { listarProductosQuerySchema } from "@/lib/schemas/producto";
 import { formatearPesos } from "@/lib/utils";
 import { cambiarEstadoProductoAction } from "./acciones";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ q?: string; pagina?: string }> };
+type Props = { searchParams: Promise<{ q?: string; pagina?: string; stock?: string }> };
 
 // La búsqueda vive en la URL: un <form> común que recarga la página en el
 // servidor, sin estado de cliente y con un enlace que se puede compartir.
@@ -27,14 +28,22 @@ export default async function ProductosPage({ searchParams }: Props) {
   // verificación adentro de cada acción.
   const administra = PERMISOS.producto.editar.includes(usuario.rol);
 
-  const { q, pagina } = listarProductosQuerySchema.parse(await searchParams);
-  const { productos, total, totalPaginas } = await listarCatalogo({ q, pagina, incluirBajas: administra });
+  const { q, pagina, stock: filtroStock } = listarProductosQuerySchema.parse(await searchParams);
+  const soloStockBajo = filtroStock === "bajo";
+  const { productos, total, totalPaginas } = await listarCatalogo({ q, pagina, incluirBajas: administra, soloStockBajo });
 
   const enlacePagina = (destino: number) => {
     const parametros = new URLSearchParams({ pagina: String(destino) });
     if (q) parametros.set("q", q);
+    if (soloStockBajo) parametros.set("stock", "bajo");
     return `/productos?${parametros}`;
   };
+
+  const tituloSinDatos = q
+    ? `No hay productos${soloStockBajo ? " con stock bajo" : ""} que coincidan con “${q}”`
+    : soloStockBajo
+      ? "No hay productos con stock bajo"
+      : "Todavía no hay productos";
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -44,6 +53,7 @@ export default async function ProductosPage({ searchParams }: Props) {
           <h1 className="mt-1 text-3xl font-semibold">Productos</h1>
           <p className="mt-2 text-muted-foreground">
             {total} {total === 1 ? "producto" : "productos"}
+            {soloStockBajo ? " con stock bajo" : ""}
           </p>
         </div>
         {administra ? (
@@ -53,11 +63,15 @@ export default async function ProductosPage({ searchParams }: Props) {
         ) : null}
       </div>
 
-      <form role="search" action="/productos" className="mt-6 flex max-w-xl gap-2">
+      <form role="search" action="/productos" className="mt-6 flex max-w-2xl flex-wrap items-center gap-2">
         <label htmlFor="buscar-producto" className="sr-only">
           Buscar por nombre o código de barras
         </label>
-        <Input id="buscar-producto" type="search" name="q" defaultValue={q} placeholder="Nombre o código de barras" />
+        <Input id="buscar-producto" type="search" name="q" defaultValue={q} placeholder="Nombre o código de barras" className="min-w-48 flex-1" />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="stock" value="bajo" defaultChecked={soloStockBajo} className="size-4 accent-primary" />
+          Solo stock bajo
+        </label>
         <Button type="submit" variant="outline">
           Buscar
         </Button>
@@ -66,10 +80,10 @@ export default async function ProductosPage({ searchParams }: Props) {
       {productos.length === 0 ? (
         <SinDatos
           className="mt-6"
-          titulo={q ? `No hay productos que coincidan con “${q}”` : "Todavía no hay productos"}
+          titulo={tituloSinDatos}
           descripcion={q ? "Probá con otro nombre o con el código de barras." : undefined}
           accion={
-            !q && administra ? (
+            !q && !soloStockBajo && administra ? (
               <Button asChild>
                 <Enlace href="/productos/nuevo">Cargar el primero</Enlace>
               </Button>
@@ -91,7 +105,12 @@ export default async function ProductosPage({ searchParams }: Props) {
             <tbody className="divide-y">
               {productos.map((producto) => {
                 const stock = Number(producto.stockactual);
-                const stockBajo = producto.permitestock && producto.stockminimo !== null && stock < Number(producto.stockminimo);
+                const stockBajo = esStockBajo({
+                  activo: producto.activo,
+                  permitestock: producto.permitestock,
+                  stockactual: stock,
+                  stockminimo: producto.stockminimo === null ? null : Number(producto.stockminimo),
+                });
 
                 return (
                   <tr key={String(producto.id)} className={stockBajo ? "bg-amber-50 dark:bg-amber-950/30" : undefined}>
