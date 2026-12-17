@@ -7,7 +7,7 @@ import { verificarPermiso } from "@/lib/auth/verificarPermiso";
 import { obtenerCliente } from "@/lib/db/clientes";
 import { obtenerEstadoCuentaCorriente } from "@/lib/db/cuentacorriente";
 import { crearCuentaCorrienteSchema, listarCuentaCorrienteQuerySchema } from "@/lib/schemas/cuentacorriente";
-import { formatearPesos } from "@/lib/utils";
+import { formatearFecha, formatearPesos } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +50,7 @@ export default async function ClientePage({ params, searchParams }: Props) {
               {estado.pendientes.map((item) => (
                 <tr key={item.movimientoid} className="border-b">
                   <td className="p-2">{item.nombre}</td>
-                  <td className="p-2">{new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(item.fecha)}</td>
+                  <td className="p-2">{formatearFecha(item.fecha)}</td>
                   <td className="p-2">{item.cantidad}</td>
                   <td className="p-2">{formatearPesos(item.precioUnitario)}</td>
                   <td className="p-2">{formatearPesos(item.subtotalActual)}</td>

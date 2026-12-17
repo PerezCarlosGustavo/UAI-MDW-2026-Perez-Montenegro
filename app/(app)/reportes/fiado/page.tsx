@@ -7,13 +7,11 @@ import { requerirUsuario } from "@/lib/auth";
 import { PERMISOS } from "@/lib/auth/permisos";
 import { obtenerReporteFiado } from "@/lib/db/cuentacorriente";
 import { listarCuentaCorrienteQuerySchema } from "@/lib/schemas/cuentacorriente";
-import { formatearPesos } from "@/lib/utils";
+import { formatearFecha, formatearPesos } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ pagina?: string }> };
-
-const formatoFecha = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
 
 export default async function ReporteFiadoPage({ searchParams }: Props) {
   const usuario = await requerirUsuario();
@@ -61,7 +59,7 @@ export default async function ReporteFiadoPage({ searchParams }: Props) {
                     {!deudor.activo ? <Badge variant="secondary" className="ml-2">Inactivo</Badge> : null}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-right font-semibold">{formatearPesos(deudor.deuda)}</td>
-                  <td className="whitespace-nowrap px-3 py-3">{formatoFecha.format(deudor.debeDesde)}</td>
+                  <td className="whitespace-nowrap px-3 py-3">{formatearFecha(deudor.debeDesde)}</td>
                   <td className="whitespace-nowrap py-3 pl-3 text-right">{formatearPesos(deudor.saldoAFavor)}</td>
                 </tr>
               ))}
