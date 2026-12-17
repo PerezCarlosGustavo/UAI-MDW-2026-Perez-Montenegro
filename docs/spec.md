@@ -43,6 +43,7 @@ Cada historia lleva su criterio de aceptación: cómo se verifica que está term
 Criterios de aceptación:
 - [ ] Dado un usuario que entra por primera vez con Google, el sistema lo registra con rol PENDIENTE y le muestra que su cuenta espera aprobación; con ese rol toda la API responde 403. Solo un ADMIN puede asignarle otro rol.
 - [ ] Dado un usuario registrado y activo, cuando inicia sesión con Google, el sistema lo redirige al POS con los permisos de su rol.
+- [ ] Dado un usuario registrado, cuando un ADMIN le cambia el nombre desde Usuarios, el sistema lo muestra con el nombre nuevo, y volver a entrar con Google no lo pisa. Un nombre vacío se rechaza. Ningún otro rol puede cambiar nombres.
 - [ ] Caso de error: cuando se intenta usar la API sin sesión, responde 401; con un rol sin permiso, 403. Un usuario desactivado deja de estar autenticado.
 
 #### H2 — CRUD de Productos y Alerta de Stock
@@ -110,7 +111,7 @@ El recorrido completo, paso a paso, del flujo que da valor al sistema (no un ABM
 | Categorías | `/categorias` | ADMIN | Previo al flujo | No | Listado paginado |
 | Alta de categoría | `/categorias/nueva` | ADMIN | Previo al flujo | Crea una categoría mediante Server Action | Hecha |
 | Alta y edición de producto | `/productos/nuevo`, `/productos/[id]/editar` | ADMIN | Previo al flujo (H2) | Crea y edita | Hecha |
-| Usuarios | `/usuarios` | ADMIN | Previo al flujo (H1) | Cambia rol y estado | Hecha |
+| Usuarios | `/usuarios` | ADMIN | Previo al flujo (H1) | Cambia nombre, rol y estado | Hecha |
 | Comprobante | `/api/ventas/[id]/comprobante`, `/api/cobranza/[id]/comprobante` | ADMIN, VENDEDOR | 8 | No | Hecha: PDF de 58mm descargable desde la venta y al registrar el cobro. El cobro todavía no se puede reimprimir desde la pantalla |
 
 **Navegación de clientes.** El alta y la cuenta corriente se muestran en pantallas propias, sin modales. Agregar abre `/clientes/nuevo`; al guardar correctamente o cancelar se vuelve a `/clientes`. Mostrar deuda abre `/clientes/[id]`. Editar y Eliminar permanecen visibles y deshabilitados hasta su implementación.

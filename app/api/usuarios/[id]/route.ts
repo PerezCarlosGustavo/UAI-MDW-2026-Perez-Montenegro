@@ -5,7 +5,7 @@ import { validarCambioDeUsuario } from "@/lib/usuario/reglas";
 import { responderJson } from "@/lib/utils";
 import { responderError } from "@/lib/errores";
 
-// PATCH /api/usuarios/:id → aprobar (asignar rol) o desactivar a alguien.
+// PATCH /api/usuarios/:id → aprobar (asignar rol), desactivar o renombrar a alguien.
 // PATCH y no PUT porque se cambia una parte del usuario, no el recurso entero.
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
