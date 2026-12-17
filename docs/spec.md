@@ -41,54 +41,54 @@ Cada historia lleva su criterio de aceptación: cómo se verifica que está term
 **Como** *usuario*, **quiero** iniciar sesión con mi cuenta de Google, **para** acceder a las funcionalidades de mi rol. (Decisión en ADR 0007.)
 
 Criterios de aceptación:
-- [ ] Dado un usuario que entra por primera vez con Google, el sistema lo registra con rol PENDIENTE y le muestra que su cuenta espera aprobación; con ese rol toda la API responde 403. Solo un ADMIN puede asignarle otro rol.
-- [ ] Dado un usuario registrado y activo, cuando inicia sesión con Google, el sistema lo redirige al POS con los permisos de su rol.
-- [ ] Dado un usuario registrado, cuando un ADMIN le cambia el nombre desde Usuarios, el sistema lo muestra con el nombre nuevo, y volver a entrar con Google no lo pisa. Un nombre vacío se rechaza. Ningún otro rol puede cambiar nombres.
-- [ ] Caso de error: cuando se intenta usar la API sin sesión, responde 401; con un rol sin permiso, 403. Un usuario desactivado deja de estar autenticado.
+- [x] Dado un usuario que entra por primera vez con Google, el sistema lo registra con rol PENDIENTE y le muestra que su cuenta espera aprobación; con ese rol toda la API responde 403. Solo un ADMIN puede asignarle otro rol.
+- [x] Dado un usuario registrado y activo, cuando inicia sesión con Google, el sistema lo redirige al POS con los permisos de su rol.
+- [x] Dado un usuario registrado, cuando un ADMIN le cambia el nombre desde Usuarios, el sistema lo muestra con el nombre nuevo, y volver a entrar con Google no lo pisa. Un nombre vacío se rechaza. Ningún otro rol puede cambiar nombres.
+- [x] Caso de error: cuando se intenta usar la API sin sesión, responde 401; con un rol sin permiso, 403. Un usuario desactivado deja de estar autenticado.
 
 #### H2 — CRUD de Productos y Alerta de Stock
 **Como** *administrador*, **quiero** registrar, editar y actualizar productos indicando si gestionan stock o no, **para** mantener el catálogo ordenado y controlar el inventario de los artículos empaquetados.
 
 Criterios de aceptación:
-- [ ] Dado que el administrador completa los datos de un producto, cuando activa o desactiva la casilla "Gestiona Stock", el sistema habilita o deshabilita los campos de `stockActual` y `stockMinimo`.
-- [ ] Caso de error / Alerta: cuando el stock de un producto que gestiona stock (`permiteStock = true`) llega a su `stockMinimo` o queda por debajo, el sistema lo resalta en el catálogo con un indicador visual de alerta.
-- [ ] Dado que hay productos activos con stock bajo, cuando un administrador o un vendedor entra al Inicio, el sistema muestra cuántos hay para reponer y un enlace al catálogo filtrado solo por esos productos. Si no hay ninguno, no muestra el aviso.
+- [x] Dado que el administrador completa los datos de un producto, cuando activa o desactiva la casilla "Gestiona Stock", el sistema habilita o deshabilita los campos de `stockActual` y `stockMinimo`.
+- [x] Caso de error / Alerta: cuando el stock de un producto que gestiona stock (`permiteStock = true`) llega a su `stockMinimo` o queda por debajo, el sistema lo resalta en el catálogo con un indicador visual de alerta.
+- [x] Dado que hay productos activos con stock bajo, cuando un administrador o un vendedor entra al Inicio, el sistema muestra cuántos hay para reponer y un enlace al catálogo filtrado solo por esos productos. Si no hay ninguno, no muestra el aviso.
 
 #### H3 — Venta al Contado en POS (Atajos + Lector + Stock Negativo)
 **Como** *vendedor*, **quiero** escanear o buscar productos ágilmente y cobrar al contado en el POS, **para** atender rápido en el mostrador independientemente de si el producto descuenta stock o no.
 
 Criterios de aceptación:
-- [ ] Dado que el vendedor cobra una venta, el sistema descuenta unidades únicamente para aquellos productos que tengan `permiteStock = true`. Para los productos pesables o sin control (`permiteStock = false`), omite el descuento de inventario.
-- [ ] Manejo de stock insuficiente: si un producto con `permiteStock = true` se vende con stock insuficiente o en cero, el sistema muestra una advertencia visual pero **permite completar la venta**, dejando el saldo en negativo para no frenar la atención en caja.
+- [x] Dado que el vendedor cobra una venta, el sistema descuenta unidades únicamente para aquellos productos que tengan `permiteStock = true`. Para los productos pesables o sin control (`permiteStock = false`), omite el descuento de inventario.
+- [x] Manejo de stock insuficiente: si un producto con `permiteStock = true` se vende con stock insuficiente o en cero, el sistema muestra una advertencia visual pero **permite completar la venta**, dejando el saldo en negativo para no frenar la atención en caja.
 
 ### H4 — Imputación de Fiado a Cuenta Corriente
 **Como** *vendedor*, **quiero** imputar una compra fiada a la Cuenta Corriente de un cliente guardando las unidades de producto, **para** no congelar el precio en pesos frente a la inflación.
 
 Criterios de aceptación:
-- [ ] Dado que se selecciona la forma de pago "Cuenta Corriente" y un cliente válido, cuando se confirma la venta, el sistema crea la cuenta corriente si no existe y registra un movimiento asociado a la venta por cada producto y cantidad, dentro de la misma transacción.
-- [ ] Caso de error: cuando se intenta procesar una venta en cuenta corriente sin seleccionar un cliente registrado, o seleccionando Consumidor Final, el sistema bloquea la acción y exige seleccionar o crear un cliente.
+- [x] Dado que se selecciona la forma de pago "Cuenta Corriente" y un cliente válido, cuando se confirma la venta, el sistema crea la cuenta corriente si no existe y registra un movimiento asociado a la venta por cada producto y cantidad, dentro de la misma transacción.
+- [x] Caso de error: cuando se intenta procesar una venta en cuenta corriente sin seleccionar un cliente registrado, o seleccionando Consumidor Final, el sistema bloquea la acción y exige seleccionar o crear un cliente.
 
 ### H5 — Cobranza de Deuda por Monto (FIFO sin Fraccionar)
 **Como** *vendedor*, **quiero** ingresar un monto entregado por el cliente para saldar deuda, **para** que el sistema cancele los productos fiados en orden cronológico a precio de hoy y acredite el sobrante.
 
 Criterios de aceptación:
-- [ ] Dado que el cliente entrega dinero en efectivo, cuando el vendedor registra el cobro, el sistema cotiza los ítems pendientes al precio del día, salda al 100% los productos que alcance a cubrir el dinero (FIFO), guarda su precioPagado y acredita cualquier sobrante como saldo a favor en la cuenta corriente del cliente.
-- [ ] Caso de error: cuando el dinero entregado no alcanza para cubrir la totalidad del producto más antiguo de la lista, el sistema no fracciona el producto, no lo marca como pagado y acumula todo el dinero como saldoAFavor.
+- [x] Dado que el cliente entrega dinero en efectivo, cuando el vendedor registra el cobro, el sistema cotiza los ítems pendientes al precio del día, salda al 100% los productos que alcance a cubrir el dinero (FIFO), guarda su precioPagado y acredita cualquier sobrante como saldo a favor en la cuenta corriente del cliente.
+- [x] Caso de error: cuando el dinero entregado no alcanza para cubrir la totalidad del producto más antiguo de la lista, el sistema no fracciona el producto, no lo marca como pagado y acumula todo el dinero como saldoAFavor.
 
 ### H6 — Generación de Comprobante para Imprimir
 **Como** *vendedor*, **quiero** imprimir el ticket PDF de la venta o del cobro, **para** entregar constancia de la operación realizada.
 
 Criterios de aceptación:
-- [ ] Dado que se finaliza una venta o un cobro, cuando el vendedor elige descargar el comprobante, el sistema descarga el PDF en formato térmico de 58mm para poder imprimirlo.
-- [ ] Caso de error: cuando falla el servicio de almacenamiento externo (Supabase Storage), la venta no se revierte y el comprobante se puede imprimir igual, porque el PDF se genera al pedirlo.
+- [x] Dado que se finaliza una venta o un cobro, cuando el vendedor elige descargar el comprobante, el sistema descarga el PDF en formato térmico de 58mm para poder imprimirlo.
+- [x] Caso de error: cuando falla el servicio de almacenamiento externo (Supabase Storage), la venta no se revierte y el comprobante se puede imprimir igual, porque el PDF se genera al pedirlo.
 
 ### H7 — Reporte de Fiado
 **Como** *administrador*, **quiero** ver qué clientes deben, cuánto y desde cuándo, **para** decidir a quién reclamarle primero.
 
 Criterios de aceptación:
-- [ ] Dado que hay clientes con productos fiados sin pagar, cuando el administrador abre el reporte, el sistema los lista de mayor a menor deuda, con la deuda al precio de hoy, el saldo a favor y la fecha del producto impago más viejo, y muestra el total.
-- [ ] Cuando un cliente salda todos sus productos, deja de aparecer en el reporte.
-- [ ] Caso de error: cuando un vendedor intenta abrir el reporte, el sistema responde que la página no existe (404).
+- [x] Dado que hay clientes con productos fiados sin pagar, cuando el administrador abre el reporte, el sistema los lista de mayor a menor deuda, con la deuda al precio de hoy, el saldo a favor y la fecha del producto impago más viejo, y muestra el total.
+- [x] Cuando un cliente salda todos sus productos, deja de aparecer en el reporte.
+- [x] Caso de error: cuando un vendedor intenta abrir el reporte, el sistema responde que la página no existe (404).
 
 ## 5. Flujo principal
 
