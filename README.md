@@ -1,196 +1,153 @@
-# 📘 Proyecto MDW 2026 — Almacén POS
-Sistema de Punto de Venta, Inventario y Cuentas Corrientes (FIFO)
-> Sistema web de gestión comercial para comercios de barrio, con ventas al contado y fiado, control de stock, cuenta corriente y cobranza FIFO estricta.
+# Almacén POS
 
-**👥 Equipo**
+[![CI](https://github.com/PerezCarlosGustavo/UAI-MDW-2026-Perez-Montenegro/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PerezCarlosGustavo/UAI-MDW-2026-Perez-Montenegro/actions/workflows/ci.yml)
 
-- Carlos Gustavo Perez — responsable del repositorio (Vercel)
-- Leandro Jonatan Montenegro
-
+Punto de venta para almacenes de barrio: ventas al contado y fiadas, stock, cuentas corrientes y cobranzas.
 
 **Producción:** https://almacenpos-mdw.vercel.app
 
-**🎯 Problema que resuelve**
+**Equipo:** Carlos Gustavo Perez (responsable del repositorio y de Vercel) y Leandro Jonatan Montenegro.
 
-Los comercios de barrio pierden capital por:
-- registrar ventas en cuadernos sin control,
-- fiar en pesos sin indexación,
-- no controlar stock,
-- no registrar precios pagados,
-- no aplicar FIFO en cobranzas.
+## El problema
 
-Este sistema:
-- registra ventas con detalle por producto,
-- controla stock por unidad,
-- permite ventas fiadas con movimientos pendientes,
-- aplica FIFO estricto en cobranzas,
-- evita fraccionamiento,
-- calcula saldo a favor,
-- congela precioPagado en ventas al contado.
----
+En un almacén de barrio se vende mucho fiado. Si la deuda se anota en pesos, cuando el cliente vuelve a pagar ese monto ya no alcanza para reponer la mercadería.
 
-## 🔄 Flujo principal del sistema
-1. El vendedor escanea productos.
-2. Registra una venta (contado o fiado).
-3. Si es fiado → se crean movimientos pendientes por producto.
-4. El cliente entrega dinero.
-5. El sistema liquida deuda FIFO, sin fraccionar ítems.
-6. Si sobra dinero → saldo a favor.
-7. Si falta → queda deuda pendiente.
+Almacén POS guarda la deuda en **unidades de producto** y la cobra **al precio del día**.
 
-## 🚀 Puesta en marcha
+## Flujo principal
 
-Requisitos: **Node 20+, npm, Postgres (Supabase).**
-```bash
-npm install
-cp .env.example .env.local
-npx prisma migrate dev --name init
-npm run db:seed
-npm run dev
-```
+1. El vendedor ingresa con Google y arma la venta, buscando por nombre o con el lector de código de barras.
+2. Si es fiada, elige un cliente. Consumidor Final no puede comprar fiado.
+3. En una sola transacción se guarda la venta, se descuenta el stock y se registra la deuda en unidades. Los precios y el total los pone el servidor.
+4. Cuando el cliente entrega dinero, se valoriza lo pendiente al precio de hoy y se cancela del producto más viejo al más nuevo (FIFO), sin fraccionar.
+5. Lo que no alcanza para un producto entero queda como saldo a favor y se usa en el próximo cobro.
+6. Se descarga el comprobante en PDF de 58 mm.
 
-Generar el `AUTH_SECRET`:
+**Ejemplo.** Un cliente debe dos productos que hoy valen $1.000 y $1.500:
 
-```bash
-npx auth secret
-```
+| Entrega | Qué se cancela | Cómo queda la cuenta |
+|---|---|---|
+| $1.800 | El primero. Los $800 que sobran no cubren el segundo | Debe el segundo y tiene $800 a favor |
+| $700, con el mismo precio | El segundo, con $800 de saldo y $700 de pago | No debe nada |
 
-> Usar **npm** en todo el equipo. Commit del `package-lock.json` obligatorio.
+## Qué más hace
 
-## 🧪 Comandos
+- Catálogo con productos, categorías y baja lógica.
+- Alerta de stock mínimo en Inicio y filtro de lo que hay que reponer.
+- Reporte de fiado: quién debe, cuánto al precio de hoy y desde cuándo.
+- Administración de usuarios: aprobar, cambiar rol, nombre y estado.
 
-| Comando | Para qué |
+## Roles
+
+| Rol | Qué puede hacer |
 |---|---|
-| `npm run dev` | Levantar en desarrollo |
-| `npm run build` | Build de producción |
-| `npm run lint` | Lint |
-| `npm run typecheck` | Chequeo de tipos sin emitir |
-| `npm test` | Tests |
-| `npx prisma migrate dev` | Crear y aplicar una migración |
-| `npx prisma studio` | Ver y editar los datos a mano |
-| `npm run db:seed` | Cargar datos de ejemplo |
+| ADMIN | Administra productos, categorías y usuarios. Ve todas las ventas y el reporte de fiado |
+| VENDEDOR | Vende, cobra y da de alta clientes. Ve solo sus ventas |
+| PENDIENTE | Es quien ingresa por primera vez. No puede operar hasta que un ADMIN lo apruebe |
 
-## 🏗 Arquitectura
-El proyecto sigue la arquitectura enseñada en MDW 2026:
+Los permisos se verifican en el servidor, en cada endpoint y cada Server Action. Las ventas no las modifica nadie, tampoco un ADMIN ([ADR 0006](docs/adr/0006-ventas-inmutables.md)). La matriz completa está en [docs/permisos.md](docs/permisos.md).
 
-✔ Capa 1 — Validación de forma
-Schemas de validación + errores 400.
+## Cómo está construido
 
-✔ Capa 2 — Reglas de negocio
-Funciones puras en `/lib/<dominio>/reglas.ts` + errores 409.
+Next.js 15 (App Router), TypeScript, PostgreSQL en Supabase, Prisma, Zod, NextAuth con Google, Tailwind y shadcn/ui. Deploy en Vercel.
 
-✔ Capa 3 — Acceso a datos
-Prisma Client centralizado en `/lib/db/client.ts`.
+Cada operación pasa por las mismas capas:
 
-✔ Autenticación y autorización (Clase 6)
-- Auth.js (OAuth Google)
-- Roles: `ADMIN`, `VENDEDOR`
-- Matriz de permisos
-- Función `verificarPermiso()`
-- Función `requerirUsuario()`
-- Pertenencia en ventas (`/api/ventas/mias`)
+| Capa | Dónde | Si falla |
+|---|---|---|
+| Permiso | `lib/auth/` | 401 o 403 |
+| Forma de los datos | `lib/schemas/` (Zod) | 400 |
+| Reglas de negocio | `lib/reglas/`, `lib/venta/`, `lib/cliente/`, `lib/usuario/` | 409 |
+| Acceso a datos | `lib/db/` (Prisma) | 404 si no existe |
 
+Decisiones que conviene conocer antes de tocar el código:
 
-## 📁 Estructura del proyecto
+- **La deuda no se guarda como un total:** se calcula a partir de los movimientos de la cuenta ([ADR 0002](docs/adr/0002-indexacion-unidades.md) y [ADR 0008](docs/adr/0008-base-de-datos-y-modelado.md)).
+- **La falta de stock no frena la caja:** avisa y deja el stock en negativo ([ADR 0004](docs/adr/0004-stock-negativo.md)).
+- **Los cobros bloquean la cuenta** con `SELECT ... FOR UPDATE`, para que dos cobros simultáneos no cancelen el mismo producto dos veces.
+- **El rol se lee de la base en cada pedido**, así un cambio se aplica sin cerrar sesión ([ADR 0007](docs/adr/0007-identidad-google-y-sesion-jwt.md)).
+- **Si falla Supabase Storage, la venta no se pierde:** el PDF se vuelve a generar al pedirlo.
 
 ```
 app/
-  (public)/             login
-  (app)/                POS, productos, clientes, ventas
-  api/                  Route Handlers (REST)
-components/             UI
+  (public)/     ingreso
+  (app)/        pantallas con sesión y sus Server Actions
+  api/          endpoints REST
+components/     interfaz
 lib/
-  db/                   Prisma Client
-  producto/             validaciones + reglas de negocio
-  cliente/              validaciones + reglas de negocio
-  venta/                validaciones + reglas de negocio
-  auth/                 sesión, roles, permisos
-prisma/
-  schema.prisma         modelo de datos
-  seed.ts               datos de ejemplo
-docs/
-  api.md                documentación de API (Clase 4)
-  reglas-negocio.md     validaciones + reglas (Clase 5)
-  permisos.md           roles + matriz + pertenencia (Clase 6)
-  spec.md               requerimientos funcionales
-  adr/                  decisiones técnicas
-
+  auth/         sesión, roles y permisos
+  schemas/      validación con Zod
+  reglas/       reglas de negocio
+  casos/        operaciones que usan la pantalla y la API
+  db/           consultas
+  tickets/      comprobantes en PDF
+prisma/         modelo, migraciones y datos de ejemplo
+e2e/            pruebas de punta a punta
+docs/           especificación, API, permisos y ADR
 ```
 
-## 🔐 Roles y permisos (Clase 6)
-### ADMIN
-- CRUD completo de productos
-- CRUD completo de clientes
-- CRUD completo de ventas
-- Ve todas las ventas
-- Opera cuenta corriente
+## Puesta en marcha
 
-### VENDEDOR
-- Crea clientes
-- Crea ventas
-- Ve productos
-- Ve clientes
-- Ve solo sus ventas
-- No edita productos
-- No edita clientes
-- No elimina recursos
+Hace falta Node 20 o superior, npm, una base PostgreSQL y un cliente OAuth de Google.
 
-## 📜 Reglas de negocio
+1. Instalar las dependencias y crear el archivo de variables:
 
-### Productos
-- Categoría debe existir
-- Precio ≥ 0
-- Stock ≥ 0
-- Si permitestock = false → stock = 0
-- Producto inactivo no puede usarse en ventas
+   ```bash
+   npm install
+   cp .env.example .env.local
+   ```
 
-### Clientes
-- Documento único
-- Teléfono válido
-- Cliente inactivo no puede tener movimientos
-- No se puede desactivar cliente con movimientos pendientes
+2. Completar `.env.local`. Cada variable está explicada en el archivo. `AUTH_SECRET` se genera con `npx auth secret`, y `ADMIN_EMAIL` es la cuenta de Google que va a ser el primer ADMIN.
 
-### Ventas
-- Debe tener al menos un producto
-- Cliente debe existir y estar activo (si se envía)
-- Producto debe existir y estar activo
-- El precio sale del catálogo, no del cliente
-- Stock insuficiente no bloquea: queda negativo con advertencia (ADR 0004)
-- Solo descuentan stock los productos con permitestock
-- Venta y stock se guardan en una transacción
-- VENDEDOR ve solo sus ventas; ADMIN ve todas
+3. Aplicar las migraciones, cargar los datos de ejemplo y levantar:
 
-### Cuenta Corriente
-- FIFO estricto
-- No fraccionar ítems
-- Si no alcanza → saldoAFavor
-- Si sobra → saldoAFavor
+   ```bash
+   npx prisma migrate deploy
+   npm run db:seed
+   npm run dev
+   ```
 
-## 📘 Documentación API
-La documentación completa está en:
+> `npx prisma migrate dev` se usa solo para crear una migración nueva, y siempre contra una base de desarrollo.
 
-```Código
-docs/api.md
+## Pruebas
+
+| Comando | Qué corre |
+|---|---|
+| `npm run typecheck` | Tipos |
+| `npm run lint` | Lint |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run test:e2e` | Flujo principal, permisos por rol, concurrencia y reportes (Playwright) |
+
+Las e2e usan una base local en Docker y no arrancan si la base no es local. La primera vez:
+
+```bash
+docker run -d --name almacen-e2e -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=almacen -p 54329:5432 postgres:16-alpine
+npx playwright install chromium
 ```
-Incluye:
-- endpoints
-- roles
-- request/response
-- errores 400/401/403/404/409
-- reglas de negocio por endpoint
 
-## 📗 Documentación de reglas de negocio
-```Código
-docs/reglas-negocio.md
-```
-## 📕 Documentación de permisos
-```Código
-docs/permisos.md
-```
-## 📌 Definition of Done (DoD)
-Una tarea está terminada cuando:
-- [ ] Funciona en preview deployment
-- [ ] Validación en servidor (no solo cliente)
-- [ ] Estados de carga y error resueltos
-- [ ] npm run build y npm run typecheck pasan
-- [ ] Revisada por otro integrante del equipo
+GitHub Actions corre todo esto en cada Pull Request.
+
+## Limitaciones y próximos pasos
+
+- Guardar qué usuario registró cada cobro. Hoy solo queda en las ventas.
+- Evitar duplicados si se corta la conexión y se reintenta una venta o un cobro.
+- Anular ventas y registrar devoluciones con un movimiento inverso.
+- Editar clientes y reimprimir un cobro anterior desde la pantalla.
+- Sumar el atajo de teclado para elegir el tipo de venta.
+
+## Documentación
+
+- [Especificación](docs/spec.md): historias, flujo principal y reglas de negocio
+- [API](docs/api.md): endpoints, permisos y errores
+- [Reglas de negocio](docs/reglas-negocio.md)
+- [Permisos](docs/permisos.md)
+- [Decisiones de arquitectura](docs/adr/)
+- [Medición de rendimiento](docs/rendimiento.md)
+
+## Cuándo una tarea está terminada
+
+- [ ] Funciona en el preview de Vercel
+- [ ] Valida en el servidor, no solo en el cliente
+- [ ] Resuelve los estados de carga y error
+- [ ] Pasan el build, los tipos, el lint y las pruebas
+- [ ] La revisó el otro integrante del equipo
