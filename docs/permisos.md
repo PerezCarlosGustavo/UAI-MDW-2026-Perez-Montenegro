@@ -8,7 +8,7 @@ Este documento describe la matriz de permisos, los roles del sistema, y las regl
 - Acceso total
 - CRUD completo de productos
 - CRUD completo de clientes
-- CRUD completo de ventas
+- Puede crear ventas; no se editan ni se borran (ADR 0006)
 - Puede ver todas las ventas
 - Puede operar cuenta corriente
 - Puede ver el reporte de fiado
